@@ -1,0 +1,25 @@
+[project]
+name = "nethack-console"
+version = "0.0.1"
+description = "Web / live-play console and in-browser rollout viewer for the NetHack RL environment. A pure leaf: imports the engine (nethack_core) and reads Hub NDJSON traces."
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "flask>=3.1.3",
+    # render_rollout_video.py assembles GIF/MP4 from traces via matplotlib's
+    # animation writers (pillow writer). Both are viewer-side only.
+    "matplotlib>=3.7",
+    "pillow>=10",
+    # The engine substrate. Lives in the repo that is NetHackHarness being
+    # renamed to NetHack-engine. Keep import statements as `nethack_core` /
+    # `from nethack_core import ...` — do NOT rename the namespace.
+    "nethack-core @ git+https://github.com/liujonathan24/NetHack-engine.git",
+    # Fallback if the NetHack-engine URL does not resolve yet (repo not renamed):
+    # "nethack-core @ git+https://github.com/liujonathan24/NetHackHarness.git",
+]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["tools", "tools.rollout_view"]
