@@ -1,5 +1,8 @@
 # NetHack-console
 
+**Live site: <https://liujonathan24.github.io/NetHack-console/>** — also mirrored
+at <https://liu-jonathan.com/nethack/>.
+
 The **website / live-play console / rollout viewer** for the NetHack RL
 environment. This repo is a pure **leaf**: it imports the engine (the
 `nethack_core` package, published from
@@ -23,7 +26,8 @@ layout decisions, and what could and could not be validated.
 | `tools/eval_dashboard.html` | Standalone HTML eval dashboard. |
 | `tools/render_rollout_video.py` | Renders GIF/MP4 videos from trace files (viewer-side). |
 | `deploy/wasm-web/` | Self-contained WebAssembly browser port of the console (runs client-side, no server). |
-| `.github/workflows/deploy-wasm-pages.yml` | Publishes `deploy/wasm-web/` to GitHub Pages. |
+| `.github/workflows/deploy-wasm-pages.yml` | Publishes `deploy/wasm-web/` to GitHub Pages (this repo is the only publisher — see below). |
+| `.github/workflows/sync-personal-site.yml` | Mirrors the same bundle into `liu-jonathan.com/nethack/`. |
 | `videos/` | Demo GIFs shown by the console / site. |
 | `Dockerfile.console`, `.dockerignore` | Container build for the Flask console (builds the engine from source — see notes). |
 
@@ -82,8 +86,57 @@ Also serves `/browse` (click-through of the runs folder) and
 ### WASM browser port
 
 `deploy/wasm-web/` is a static, client-side WebAssembly build — open
-`index.html` (or serve the folder). It is published to GitHub Pages by the
-workflow on pushes touching `deploy/wasm-web/**`.
+`index.html` (or serve the folder, since `fetch` of `nethack.data` needs
+`http://`, not `file://`).
+
+## The published site
+
+**This repo owns the public site.** `deploy/wasm-web/` is deployed to
+GitHub Pages from here and nowhere else:
+
+| Where | URL | Published by |
+|---|---|---|
+| GitHub Pages | <https://liujonathan24.github.io/NetHack-console/> | `.github/workflows/deploy-wasm-pages.yml` |
+| Personal site | <https://liu-jonathan.com/nethack/> | `.github/workflows/sync-personal-site.yml` |
+
+Both workflows fire on pushes to `main` touching `deploy/wasm-web/**` (or the
+workflow file itself), and both accept `workflow_dispatch` for a manual re-run.
+The bundle uses only relative asset paths, so the same files work at a repo
+subpath, at a site subdirectory, and from a local server unchanged.
+
+> **History:** the site used to be published from `NetHack-engine` (and before
+> that, `NetHackHarness`). When the console was extracted here in July 2026 the
+> engine repo kept the workflows but lost `deploy/wasm-web/`, so its Pages
+> deploys failed on every push while the old URL served a frozen copy. The
+> engine repo no longer publishes the site; `NetHack-engine`'s Pages URL
+> redirects here.
+
+### One-time Pages setup (already done — for reference)
+
+`actions/configure-pages` is configured with `enablement: true`, but the
+workflow's `GITHUB_TOKEN` **cannot** create a Pages site — the first run against
+a repo with Pages off dies with:
+
+```
+Create Pages site failed. Error: Resource not accessible by integration
+```
+
+Pages has to be switched on once by a repo admin — **Settings → Pages → Source:
+GitHub Actions**, or:
+
+```bash
+gh api -X POST repos/liujonathan24/NetHack-console/pages -f build_type=workflow
+```
+
+After that the workflow deploys on its own.
+
+### Trials shown by the replay viewer
+
+`deploy/wasm-web/trials/` holds the recorded rollouts the Replays page lists,
+and `trials/index.json` is that list. It is a **curated** subset — the selection
+criteria and the roster are in `trials/CURATED.txt`, the format in
+`trials/README.md`. A trial file that is not in `index.json` is not shown, and
+every `id` in `index.json` must have a matching `<id>.json` beside it.
 
 ## Trace contract
 
